@@ -160,7 +160,12 @@ function show(id){
  if(id!=="adm"){clearInterval(admT)}
  window.scrollTo(0,0);
 }
-function sync(f){if(sid)api({action:"save",sid,name,score:score*PT,done:f?1:0})}
+let sq=Promise.resolve();
+function sync(f){
+ if(!sid)return;
+ const o={action:"save",sid,name,score:score*PT,done:f?1:0};
+ sq=sq.then(async()=>{let r=await api(o);for(let k=0;k<2&&!r&&f;k++){r=await api(o)}});
+}
 setInterval(()=>{if(!fin&&!document.hidden)sync(false)},60000);
 
 /* شروع بازی */
